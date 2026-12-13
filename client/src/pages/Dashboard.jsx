@@ -6,6 +6,7 @@ import LeadTable from '../components/LeadTable.jsx';
 import ExportButton from '../components/ExportButton.jsx';
 import ManualCategoryModal from '../components/ManualCategoryModal.jsx';
 import PipelineLive from '../components/PipelineLive.jsx';
+import CampaignQuickAction from '../components/CampaignQuickAction.jsx';
 import { useLeads } from '../hooks/useLeads.js';
 import { useSocket } from '../hooks/useSocket.js';
 import { usePipeline } from '../hooks/usePipeline.js';
@@ -74,7 +75,10 @@ export default function Dashboard() {
             {isLoading ? 'Loading…' : hasLeads ? `${data.total.toLocaleString()} leads collected` : 'Ready to drip'}
           </p>
         </div>
-        {hasLeads && <ExportButton filters={effectiveFilters} />}
+        <div className="flex items-center gap-2">
+          <CampaignQuickAction />
+          {hasLeads && <ExportButton filters={effectiveFilters} />}
+        </div>
       </div>
 
       <PipelineLive />
