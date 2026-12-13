@@ -43,9 +43,14 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
   // If no specific IDs, pick unenriched leads for this tenant
   let leads;
   if (leadIds && leadIds.length > 0) {
+    // Rule scoring already ran at insert time. The model is slow, so it only writes
+    // outreach for the best leads of the run, not for every lead.
     const placeholders = leadIds.map(() => '?').join(',');
+    const cap = Number(config.max_ai_per_run) || 15;
     leads = await db.all(
-      `SELECT * FROM leads WHERE id IN (${placeholders}) AND tenant_id = ?`,
+      `SELECT * FROM leads WHERE id IN (${placeholders}) AND tenant_id = ?
+       AND lead_quality = 'hot' AND (enriched_at IS NULL OR enriched_at = '')
+       ORDER BY confidence_score DESC LIMIT ${cap}`,
       [...leadIds, tenantId],
     );
   } else {

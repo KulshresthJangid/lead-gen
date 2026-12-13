@@ -1,5 +1,6 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import { fillEmailsFromSites } from './siteEmails.js';
 import logger from '../utils/logger.js';
 
 // ── User-Agent pool ───────────────────────────────────────────────────────────
@@ -246,13 +247,15 @@ async function scrapeGitHubBios(query = 'developer') {
         });
         const u = userRes.data;
 
-        if (isValidEmail(u.email)) {
+        // Most GitHub users hide their email. Keep the ones with a website so the
+        // site's contact page can supply one (see siteEmails.js).
+        if (isValidEmail(u.email) || extractDomain(u.blog || '')) {
           leads.push({
             full_name: u.name || u.login,
             job_title: '',
             company_name: (u.company || '').replace(/^@/, '').trim(),
             company_domain: extractDomain(u.blog || ''),
-            email: u.email,
+            email: isValidEmail(u.email) ? u.email : '',
             linkedin_url: '',
             location: u.location || '',
             source: 'github',
@@ -782,6 +785,9 @@ export async function scrapeLeads(targets = []) {
     const batch = await scrapeBusinessListDirectory(t.url);
     allLeads.push(...batch);
   }
+
+  // Leads with a company website but no email: look for a public contact address on the site.
+  await fillEmailsFromSites(allLeads);
 
   // Deduplicate within this batch — by email when present, else by phone.
   // A lead needs at least one valid contact method to survive at all;

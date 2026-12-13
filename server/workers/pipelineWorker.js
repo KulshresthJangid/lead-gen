@@ -4,6 +4,7 @@ import { readConfig } from '../utils/config.js';
 import { scrapeLeads, pushRuntimeQueries } from './scraper.js';
 import { generateGitHubQueries, generateGoogleQueries, expandQueriesFromSources } from './queryGenerator.js';
 import { filter as dedupeFilter } from './deduplicator.js';
+import { applyScore } from './scoring.js';
 import { getChannel, EXCHANGE } from '../utils/rabbitmq.js';
 import logger from '../utils/logger.js';
 
@@ -153,7 +154,7 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
   // Step 3: Insert
   let inserted = [];
   try {
-    inserted = await db.insertLeads(unique, tenantId, campaignId);
+    inserted = await db.insertLeads(unique.map(applyScore), tenantId, campaignId);
     stats.inserted = inserted.length;
   } catch (err) {
     errors.push(`DB insert: ${err.message}`);

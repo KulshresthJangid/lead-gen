@@ -189,12 +189,14 @@ async function callOllama(prompt, config, callOptions = {}) {
       prompt,
       stream: false,
       options: {
-        num_predict: callOptions.maxTokens ?? -1,
-        num_ctx: 100_000,
+        num_predict: callOptions.maxTokens ?? 400,
+        // A 100k context makes a 7B model allocate a huge KV cache and crawl (median 165 s per call
+        // in the April log). These prompts are well under 4k tokens.
+        num_ctx: Number(config.ollama_num_ctx) || 4096,
         temperature: callOptions.temperature ?? 0.1,
       },
     },
-    { timeout: callOptions.timeout ?? 0 }, // 0 = no timeout for local CPU inference
+    { timeout: callOptions.timeout ?? 120_000 },
   );
 
   return {
