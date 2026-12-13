@@ -1,6 +1,7 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { fillEmailsFromSites } from './siteEmails.js';
+import { nextCategories } from './directoryDiscovery.js';
 import logger from '../utils/logger.js';
 
 // ── User-Agent pool ───────────────────────────────────────────────────────────
@@ -782,13 +783,25 @@ export async function scrapeLeads(targets = [], hooks = {}) {
   }
 
   // BusinessGhana directory: each target individually
+  // Each seed is expanded into related categories not scraped recently, so repeat runs find new listings.
+  const discover = async (seedUrl) => {
+    try {
+      const picks = await nextCategories({
+        seedUrl, context: hooks.context || '', limit: 3,
+        get: async (u) => (await throttledGet(u)).data,
+      });
+      if (picks.length) hooks.onStage?.(`Directory discovery: ${picks.map((p) => p.label).join(', ')}`);
+      return picks.map((p) => p.url);
+    } catch { return []; }
+  };
+
   for (const t of businessGhanaTargets) {
-    await run(`BusinessGhana ${t.url}`, () => scrapeBusinessGhanaDirectory(t.url));
+    for (const url of await discover(t.url)) await run(`BusinessGhana ${url}`, () => scrapeBusinessGhanaDirectory(url));
   }
 
   // BusinessList.* directories (Nigeria, Kenya, ...): each target individually
   for (const t of businessListTargets) {
-    await run(`BusinessList ${t.url}`, () => scrapeBusinessListDirectory(t.url));
+    for (const url of await discover(t.url)) await run(`BusinessList ${url}`, () => scrapeBusinessListDirectory(url));
   }
 
   // Leads with a company website but no email: look for a public contact address on the site.

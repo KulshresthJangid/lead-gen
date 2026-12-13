@@ -143,6 +143,7 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
     raw = await scrapeLeads(scrapeTargets, {
       onSource: (r) => tele.sourceResult(tenantId, campaignId, r),
       onStage: (m) => tele.log(tenantId, campaignId, m),
+      context: `${effectiveConfig.product_description || ''} ${effectiveConfig.icp_description || ''}`,
     });
     stats.scraped = raw.length;
     tele.count(tenantId, campaignId, { scraped: raw.length });
