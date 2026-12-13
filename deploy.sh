@@ -2,10 +2,12 @@
 # =============================================================================
 # deploy.sh — Build & deploy LeadGen Pro (backend + frontend) to production
 #
-# Run on the production server after cloning / pulling the repo:
+# Run on the production server:
 #   cd /root/apps/lead-gen
-#   git pull
-#   bash deploy.sh
+#   bash deploy.sh                                   # deploys what is checked out (after your own git pull)
+#   DEPLOY_BRANCH=feat/leadgen-fast-scoring bash deploy.sh   # fetch, switch to that branch, fast-forward, deploy
+#
+# Re-running is safe: an existing JWT_SECRET is kept, so users stay logged in.
 # =============================================================================
 set -euo pipefail
 
@@ -27,6 +29,16 @@ ask() {
   fi
 }
 
+# ── Optional: sync a branch first ─────────────────────────────────────────────
+if [ -n "${DEPLOY_BRANCH:-}" ]; then
+  section "Git — syncing ${DEPLOY_BRANCH}"
+  command -v git >/dev/null 2>&1 || die "git is not installed"
+  git fetch --prune origin
+  git checkout "${DEPLOY_BRANCH}"
+  git pull --ff-only origin "${DEPLOY_BRANCH}" || die "Cannot fast-forward ${DEPLOY_BRANCH}. Resolve it by hand first."
+  log "On $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
+fi
+
 # ── Interactive configuration ─────────────────────────────────────────────────
 section "Configuration"
 echo "  Press Enter to accept the default shown in [brackets]."
@@ -37,9 +49,14 @@ ask "Server port"                                      "3002"                   
 ask "Vite API URL prefix  (nginx proxy path)"          "/drip-api"                         VITE_API_URL
 ask "Vite base path       (frontend asset prefix)"     "/drip/"                            VITE_BASE
 
-# JWT secret — generate a random one if not supplied
+# JWT secret — an existing one in server/.env is kept, so a redeploy does not log everyone out.
 echo ""
-if [ -t 0 ]; then
+EXISTING_ENV="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/server/.env"
+if [ -f "${EXISTING_ENV}" ] && grep -q '^JWT_SECRET=.\{32,\}' "${EXISTING_ENV}"; then
+  JWT_SECRET="$(grep '^JWT_SECRET=' "${EXISTING_ENV}" | head -1 | cut -d= -f2-)"
+  KEEP_JWT=1
+  log "Keeping the existing JWT_SECRET from server/.env"
+elif [ -t 0 ]; then
   read -r -p "  JWT secret (leave blank to auto-generate): " _jwt_input
   if [ -n "${_jwt_input}" ]; then
     JWT_SECRET="${_jwt_input}"
@@ -116,7 +133,7 @@ EOF
   log ".env created"
 else
   log ".env already exists at ${ENV_FILE}"
-  log "Updating migration-related vars (OWNER_*, ORG_NAME, JWT_SECRET) in place…"
+  log "Updating RabbitMQ vars in place; JWT_SECRET is kept…"
   # Update or append each key
   update_env() {
     local key="$1" val="$2"
@@ -126,12 +143,17 @@ else
       echo "${key}=${val}" >> "${ENV_FILE}"
     fi
   }
-  update_env JWT_SECRET         "${JWT_SECRET}"
+  # JWT_SECRET: written only if missing (never rotated on redeploy)
+  grep -q "^JWT_SECRET=" "${ENV_FILE}" || update_env JWT_SECRET "${JWT_SECRET}"
   update_env RABBITMQ_HOST      "localhost"
   update_env RABBITMQ_PORT      "5672"
   update_env RABBITMQ_USERNAME  "root"
   update_env RABBITMQ_PASSWORD  "123@abc"
   log ".env updated"
+fi
+
+if grep -qE "^\s*(JWT_SECRET|AUTH_PASSWORD)\s*:" "${PROJECT_DIR}/ecosystem.config.cjs"; then
+  die "ecosystem.config.cjs sets JWT_SECRET or AUTH_PASSWORD. PM2 env overrides .env, so remove them from that file."
 fi
 
 # ── Step 4: Backend — PM2 start / reload ─────────────────────────────────────
@@ -158,6 +180,15 @@ else
     nohup node "${SERVER_DIR}/index.js" >> "${LOG_FILE}" 2>&1 &
   log "Backend started (PID $!) — logs at ${LOG_FILE}"
 fi
+
+# ── Health check ─────────────────────────────────────────────────────────────
+section "Health check"
+sleep 3
+CODE="$(curl -s -o /dev/null -m 8 -w '%{http_code}' "http://127.0.0.1:${SERVER_PORT}/api/leads" || echo 000)"
+case "${CODE}" in
+  200|401|403) log "Backend answers on port ${SERVER_PORT} (HTTP ${CODE})" ;;
+  *) die "Backend did not answer on port ${SERVER_PORT} (HTTP ${CODE}). Check: pm2 logs ${PM2_APP_NAME} --lines 80" ;;
+esac
 
 # ── Step 5: Verify migration ran ─────────────────────────────────────────────
 section "Migration verification"
@@ -217,6 +248,7 @@ echo "  Backend   →  ${PROD_DOMAIN}${VITE_API_URL}/  (internal port ${SERVER_P
 echo ""
 echo "  Useful commands:"
 echo "    pm2 logs ${PM2_APP_NAME}       # stream backend logs"
+echo "    pm2 logs ${PM2_APP_NAME} --lines 200 | grep -E 'SITE-EMAILS|PIPELINE\\] Done|SCRAPER'   # watch the first run"
 echo "    pm2 monit                       # live process monitor"
 echo "    pm2 restart ${PM2_APP_NAME}    # hard restart"
 echo ""

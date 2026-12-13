@@ -33,10 +33,9 @@ module.exports = {
         LOG_LEVEL: 'info',
         // Update this to your public domain
         ALLOWED_ORIGINS: 'https://buildwithkulshresth.com,http://buildwithkulshresth.com',
-        // Auth credentials — override these with strong values
-        AUTH_USERNAME: 'admin',
-        AUTH_PASSWORD: 'admin',
-        JWT_SECRET: 'change-me-to-a-long-random-string',
+        // Secrets (JWT_SECRET etc.) live only in server/.env, which deploy.sh writes.
+        // Do NOT set them here: a value in PM2's env wins over .env (dotenv never
+        // overrides), so a placeholder here would silently become the real secret.
       },
 
       // Local dev env (default)
@@ -46,9 +45,6 @@ module.exports = {
         DB_TYPE: 'sqlite',
         LOG_LEVEL: 'debug',
         ALLOWED_ORIGINS: 'http://localhost:3000',
-        AUTH_USERNAME: 'admin',
-        AUTH_PASSWORD: 'admin',
-        JWT_SECRET: 'leadgen-dev-secret',
       },
     },
   ],
