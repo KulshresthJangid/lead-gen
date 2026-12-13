@@ -161,8 +161,12 @@ section "Backend — PM2 process management"
 cd "${PROJECT_DIR}"
 if command -v pm2 >/dev/null 2>&1; then
   if pm2 describe "${PM2_APP_NAME}" &>/dev/null; then
-    log "Reloading existing PM2 process: ${PM2_APP_NAME}"
-    pm2 reload "${PM2_APP_NAME}" --update-env
+    # delete + start (not reload): PM2 keeps the env a process was first started with,
+    # so a reload would keep an old placeholder JWT_SECRET alive. Downtime is a second or two.
+    log "Restarting PM2 process from ecosystem.config.cjs: ${PM2_APP_NAME}"
+    pm2 delete "${PM2_APP_NAME}"
+    pm2 start "${PROJECT_DIR}/ecosystem.config.cjs" --env production
+    pm2 save
   else
     log "Starting new PM2 process from ${PROJECT_DIR}/ecosystem.config.cjs"
     pm2 start "${PROJECT_DIR}/ecosystem.config.cjs" --env production
