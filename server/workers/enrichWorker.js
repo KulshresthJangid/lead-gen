@@ -40,14 +40,16 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
   const db  = getDb();
   const io  = getIo();
   const config = await readConfig(tenantId);
+  const tk = tele.enrichKey(campaignId);   // telemetry key: enrichment is tracked apart from scraping
+  const cap = Number(config.max_ai_per_run) || 15;
 
-  // If no specific IDs, pick unenriched leads for this tenant
+  // Enrichment is independent of scraping: it works through the saved backlog.
+  // Best leads first, and a lead that keeps failing is retried at most 3 times.
+  tele.startRun(tenantId, tk);
+  tele.setStage(tenantId, tk, 'enriching', 'Looking for unenriched leads');
   let leads;
   if (leadIds && leadIds.length > 0) {
-    // Rule scoring already ran at insert time. The model is slow, so it only writes
-    // outreach for the best leads of the run, not for every lead.
     const placeholders = leadIds.map(() => '?').join(',');
-    const cap = Number(config.max_ai_per_run) || 15;
     leads = await db.all(
       `SELECT * FROM leads WHERE id IN (${placeholders}) AND tenant_id = ?
        AND lead_quality = 'hot' AND (enriched_at IS NULL OR enriched_at = '')
@@ -56,19 +58,20 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
     );
   } else {
     leads = await db.all(
-      `SELECT * FROM leads WHERE tenant_id = ? AND (enriched_at IS NULL OR enriched_at = '')
-       AND ((email IS NOT NULL AND email != '') OR (phone IS NOT NULL AND phone != ''))
-       ORDER BY created_at DESC LIMIT 5`,
-      [tenantId],
+      `SELECT * FROM leads WHERE tenant_id = ? AND campaign_id = ?
+       AND lead_quality = 'hot' AND (enriched_at IS NULL OR enriched_at = '')
+       AND COALESCE(enrichment_attempts, 0) < 3
+       ORDER BY confidence_score DESC, created_at DESC LIMIT ${cap}`,
+      [tenantId, campaignId],
     );
   }
 
   if (!leads.length) {
-    if (tele.get(tenantId, campaignId)) tele.finish(tenantId, campaignId, 'idle', 'Done: no hot leads to enrich');
+    tele.finish(tenantId, tk, 'idle', 'Done: no hot leads waiting for enrichment');
     return;
   }
-  tele.enrichProgress(tenantId, campaignId, { total: leads.length, done: 0, current: null });
-  tele.setStage(tenantId, campaignId, 'enriching', `Enriching ${leads.length} hot leads`);
+  tele.enrichProgress(tenantId, tk, { total: leads.length, done: 0, current: null });
+  tele.setStage(tenantId, tk, 'enriching', `Enriching ${leads.length} hot leads`);
 
   logger.info({ count: leads.length, tenantId }, '[ENRICH-WORKER] Enriching batch');
 
@@ -77,7 +80,7 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
 
   for (const lead of leads) {
     const t0 = Date.now();
-    tele.enrichProgress(tenantId, campaignId, { current: lead.company || lead.email || lead.name || 'lead' });
+    tele.enrichProgress(tenantId, tk, { current: lead.company || lead.email || lead.name || 'lead' });
     try {
       const [enriched] = await enrichBatch([lead], config, io);
       const [refined]  = await refineOutreach([enriched], config);
@@ -102,15 +105,13 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
         `UPDATE leads SET enrichment_attempts = enrichment_attempts + 1 WHERE id = ? AND tenant_id = ?`,
         [lead.id, tenantId],
       ).catch(() => {});
-      tele.log(tenantId, campaignId, `Enrich failed: ${err.message}`, 'warn');
+      tele.log(tenantId, tk, `Enrich failed: ${err.message}`, 'warn');
     }
-    const r = tele.get(tenantId, campaignId);
-    tele.enrichProgress(tenantId, campaignId, { done: (r?.enrich.done || 0) + 1, lastCallMs: Date.now() - t0 });
+    const r = tele.get(tenantId, tk);
+    tele.enrichProgress(tenantId, tk, { done: (r?.enrich.done || 0) + 1, lastCallMs: Date.now() - t0 });
   }
-  if (tele.get(tenantId, campaignId)) {
-    tele.count(tenantId, campaignId, { enriched: tele.get(tenantId, campaignId).enrich.done });
-    tele.finish(tenantId, campaignId, 'idle', 'Run complete');
-  }
+  tele.count(tenantId, tk, { enriched: tele.get(tenantId, tk).enrich.done });
+  tele.finish(tenantId, tk, 'idle', 'Enrichment complete');
 
   if (runId) {
     const enrichedCount = await db.get(

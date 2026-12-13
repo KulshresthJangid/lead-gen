@@ -13,6 +13,10 @@ export function setIo(server) { io = server; }
 
 const key = (t, c) => `${t}:${c}`;
 
+// Enrichment is its own job. It is tracked under the campaign id plus this suffix.
+export const ENRICH = '#enrich';
+export const enrichKey = (campaignId) => `${campaignId}${ENRICH}`;
+
 function blank(tenantId, campaignId, runId) {
   const now = Date.now();
   return {
@@ -102,7 +106,10 @@ export function snapshot(tenantId, now = Date.now()) {
   for (const r of runs.values()) {
     if (r.tenantId !== tenantId) continue;
     out.push({
-      runId: r.runId, campaignId: r.campaignId, stage: r.stage,
+      runId: r.runId,
+      kind: r.campaignId.endsWith(ENRICH) ? 'enrich' : 'scrape',
+      campaignId: r.campaignId.replace(ENRICH, ''),
+      stage: r.stage,
       health: health(r, now),
       startedAt: r.startedAt, lastActivityAt: r.lastActivityAt, finishedAt: r.finishedAt,
       quietMs: now - r.lastActivityAt,

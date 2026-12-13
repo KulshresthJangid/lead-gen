@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getDb } from '../db.js';
-import { getState } from '../workers/scheduler.js';
+import { getState, triggerEnrich } from '../workers/scheduler.js';
 import { readConfig } from '../utils/config.js';
 import { publishJob, queueStats, isConnected } from '../utils/rabbitmq.js';
 import * as tele from '../utils/pipelineTelemetry.js';
@@ -16,7 +16,7 @@ router.get('/status', async (req, res, next) => {
     const campaignId = req.query.campaignId || null;
 
     const state = getState(req.tenantId, campaignId);
-    const live = tele.snapshot(req.tenantId).find((r) => !campaignId || r.campaignId === campaignId);
+    const live = tele.snapshot(req.tenantId).find((r) => r.kind === 'scrape' && (!campaignId || r.campaignId === campaignId));
     const liveRunning = !!live && live.health !== 'idle';
     const historyParams = campaignId
       ? [req.tenantId, campaignId]
@@ -84,6 +84,25 @@ router.get('/live', async (req, res, next) => {
       overall: worst ? worst.health : 'idle',
       runs,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── POST /api/pipeline/enrich ─────────────────────────────────────────────────
+// Enrichment is its own job: it works through saved leads and does not scrape.
+router.post('/enrich', async (req, res, next) => {
+  try {
+    const db = getDb();
+    const { campaignId } = req.body || {};
+    const campaigns = campaignId
+      ? await db.all(`SELECT id FROM campaigns WHERE id = ? AND tenant_id = ?`, [campaignId, req.tenantId])
+      : await db.all(`SELECT id FROM campaigns WHERE tenant_id = ? AND status = 'active'`, [req.tenantId]);
+    if (!campaigns.length) return res.status(404).json({ error: 'No campaign found' });
+
+    const results = [];
+    for (const c of campaigns) results.push({ campaignId: c.id, ...(await triggerEnrich(req.tenantId, c.id, 'manual')) });
+    res.json({ results });
   } catch (err) {
     next(err);
   }

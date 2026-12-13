@@ -3,10 +3,15 @@ import { getDb } from '../db.js';
 import { readConfig } from '../utils/config.js';
 import { publishJob } from '../utils/rabbitmq.js';
 import logger from '../utils/logger.js';
+import * as tele from '../utils/pipelineTelemetry.js';
 
 // Per-{tenantId:campaignId} state map
 const stateMap  = new Map(); // key → { isRunning, lastRunAt, nextRunAt, status, todayInserted, dailyTarget }
 const cronMap   = new Map(); // key → { task, continuous }
+const enrichCronMap = new Map(); // key → { task }
+
+// Minutes between enrichment runs. Independent of the scraping interval; 0 = manual only.
+const ENRICH_INTERVAL_MIN = Number(process.env.ENRICH_INTERVAL_MIN ?? 10);
 
 let ioInstance = null;
 
@@ -31,9 +36,35 @@ export function getState(tenantId, campaignId) {
   return { ...getOrInitState(tenantId, campaignId) };
 }
 
+// Queue an enrichment run unless one is already in progress for this campaign.
+export async function triggerEnrich(tenantId, campaignId, triggeredBy = 'scheduler') {
+  const live = tele.get(tenantId, tele.enrichKey(campaignId));
+  if (live && tele.health(live) !== 'idle') return { queued: false, reason: 'already running' };
+  await publishJob(`enrich.${tenantId}.${campaignId}`, { tenantId, campaignId, triggeredBy });
+  return { queued: true };
+}
+
+function scheduleEnrich(tenantId, campaignId) {
+  const key = stateKey(tenantId, campaignId);
+  enrichCronMap.get(key)?.task.stop();
+  enrichCronMap.delete(key);
+  const valid = [5, 10, 15, 30, 60];
+  if (!valid.includes(ENRICH_INTERVAL_MIN)) return; // 0 or invalid = manual only
+  const task = cron.schedule(`*/${ENRICH_INTERVAL_MIN} * * * *`, async () => {
+    try {
+      await triggerEnrich(tenantId, campaignId, 'scheduler');
+    } catch (err) {
+      logger.error({ err, tenantId, campaignId }, '[SCHEDULER] Failed to publish enrich job');
+    }
+  });
+  enrichCronMap.set(key, { task });
+}
+
 export function reschedule(tenantId, campaignId, intervalMinutes) {
   if (!tenantId || !campaignId) return;
   const key = stateKey(tenantId, campaignId);
+
+  scheduleEnrich(tenantId, campaignId); // enrichment has its own schedule, whatever the scraping interval
 
   const existing = cronMap.get(key);
   if (existing?.task) { existing.task.stop(); }
@@ -74,7 +105,7 @@ export async function initScheduler(io) {
     );
     for (const c of campaigns) {
       const interval = parseInt(c.scraping_interval || '30', 10);
-      if (interval > 0) reschedule(c.tenant_id, c.id, interval);
+      reschedule(c.tenant_id, c.id, interval); // scrape schedule (0 = manual) + independent enrich schedule
     }
     logger.info(`[SCHEDULER] Initialized ${campaigns.length} campaign schedules`);
   } catch (err) {

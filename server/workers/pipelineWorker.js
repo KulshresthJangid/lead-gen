@@ -5,7 +5,7 @@ import { scrapeLeads, pushRuntimeQueries } from './scraper.js';
 import { generateGitHubQueries, generateGoogleQueries, expandQueriesFromSources } from './queryGenerator.js';
 import { filter as dedupeFilter } from './deduplicator.js';
 import { applyScore } from './scoring.js';
-import { getChannel, EXCHANGE } from '../utils/rabbitmq.js';
+import { EXCHANGE } from '../utils/rabbitmq.js';
 import logger from '../utils/logger.js';
 import * as tele from '../utils/pipelineTelemetry.js';
 
@@ -190,25 +190,9 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
      stats.inserted, errors.length, JSON.stringify(errors), runId],
   );
 
-  // Publish enrich job if we inserted leads
-  if (inserted.length > 0) {
-    try {
-      const ch = channel || getChannel();
-      ch.publish(
-        EXCHANGE,
-        `enrich.${tenantId}.${campaignId}`,
-        Buffer.from(JSON.stringify({ tenantId, campaignId, runId, leadIds: inserted.map((l) => l.id) })),
-        { persistent: true },
-      );
-    } catch (err) {
-      logger.warn({ err }, '[PIPELINE] Failed to publish enrich job');
-    }
-  }
-
-  if (inserted.length > 0) {
-    tele.setStage(tenantId, campaignId, 'enriching', 'Queued for AI enrichment of the best leads');
-  } else {
-    tele.finish(tenantId, campaignId, 'idle', 'Done: no new leads');
-  }
+  // Scraping only collects. Enrichment is a separate job with its own trigger and schedule,
+  // and works through whatever is saved in the database.
+  tele.finish(tenantId, campaignId, 'idle',
+    inserted.length > 0 ? `Done: ${inserted.length} new leads saved` : 'Done: no new leads');
   logger.info({ runId, stats }, '[PIPELINE] Done');
 }

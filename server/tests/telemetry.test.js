@@ -33,4 +33,13 @@ describe('pipelineTelemetry', () => {
     for (let i = 0; i < 200; i++) t.log('a', 'c1', `e${i}`);
     expect(t.get('a', 'c1').events.length).toBe(80);
   });
+
+  it('tracks enrichment separately from scraping for the same campaign', () => {
+    t.startRun('a', 'c1');
+    t.startRun('a', t.enrichKey('c1'));
+    const kinds = t.snapshot('a').map((r) => [r.kind, r.campaignId]).sort();
+    expect(kinds).toEqual([['enrich', 'c1'], ['scrape', 'c1']]);
+    t.finish('a', t.enrichKey('c1'));
+    expect(t.snapshot('a').find((r) => r.kind === 'scrape').health).toBe('healthy');
+  });
 });
