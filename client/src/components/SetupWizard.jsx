@@ -6,21 +6,21 @@ import apiClient from '../api/client.js';
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const PRODUCT_CATEGORIES = [
-  { id: 'devops',     emoji: '⚙️',  label: 'DevOps',               template: 'We make a DevOps platform that automates infrastructure provisioning and deployment pipelines for engineering teams — reducing release cycles from days to minutes.' },
-  { id: 'ai-tools',  emoji: '🤖',  label: 'AI Tools',              template: 'We build AI-powered developer tooling that helps engineering teams write better code, catch bugs earlier, and ship faster without adding headcount.' },
-  { id: 'data',      emoji: '📊',  label: 'Data / Analytics',      template: 'We provide a modern data stack platform that lets data teams build reliable pipelines and dashboards without needing to manage complex infrastructure.' },
-  { id: 'security',  emoji: '🔒',  label: 'Security',              template: 'We make a security platform that gives engineering teams real-time vulnerability detection and automated remediation across their entire cloud stack.' },
-  { id: 'dx',        emoji: '⚡',  label: 'Dev Productivity',      template: 'We build developer productivity tooling that eliminates context-switching and automates repetitive engineering workflows — saving 5+ hours per engineer per week.' },
-  { id: 'analytics', emoji: '📈',  label: 'Product Analytics',     template: 'We build product analytics that helps B2B SaaS teams understand user behaviour, reduce churn, and surface the insights that drive retention.' },
-  { id: 'other',     emoji: '🧩',  label: 'Other',                 template: 'We make [your product] that helps [your audience] solve [their problem] — resulting in [measurable outcome].' },
+  { id: 'devops',     emoji: '',  label: 'DevOps',               template: 'We make a DevOps platform that automates infrastructure provisioning and deployment pipelines for engineering teams — reducing release cycles from days to minutes.' },
+  { id: 'ai-tools',  emoji: '',  label: 'AI Tools',              template: 'We build AI-powered developer tooling that helps engineering teams write better code, catch bugs earlier, and ship faster without adding headcount.' },
+  { id: 'data',      emoji: '',  label: 'Data / Analytics',      template: 'We provide a modern data stack platform that lets data teams build reliable pipelines and dashboards without needing to manage complex infrastructure.' },
+  { id: 'security',  emoji: '',  label: 'Security',              template: 'We make a security platform that gives engineering teams real-time vulnerability detection and automated remediation across their entire cloud stack.' },
+  { id: 'dx',        emoji: '',  label: 'Dev Productivity',      template: 'We build developer productivity tooling that eliminates context-switching and automates repetitive engineering workflows — saving 5+ hours per engineer per week.' },
+  { id: 'analytics', emoji: '',  label: 'Product Analytics',     template: 'We build product analytics that helps B2B SaaS teams understand user behaviour, reduce churn, and surface the insights that drive retention.' },
+  { id: 'other',     emoji: '',  label: 'Other',                 template: 'We make [your product] that helps [your audience] solve [their problem] — resulting in [measurable outcome].' },
 ];
 
 const BUYER_PERSONAS = [
-  { id: 'cto',       label: 'CTO',            emoji: '👨‍💻' },
-  { id: 'founder',   label: 'Founder',        emoji: '🚀' },
-  { id: 'vp-eng',   label: 'VP Engineering',  emoji: '🏗️' },
-  { id: 'lead-dev',  label: 'Lead Dev',        emoji: '💻' },
-  { id: 'growth',    label: 'Growth PM',       emoji: '📣' },
+  { id: 'cto',       label: 'CTO',            emoji: '' },
+  { id: 'founder',   label: 'Founder',        emoji: '' },
+  { id: 'vp-eng',   label: 'VP Engineering',  emoji: '' },
+  { id: 'lead-dev',  label: 'Lead Dev',        emoji: '' },
+  { id: 'growth',    label: 'Growth PM',       emoji: '' },
 ];
 
 const COMPANY_SIZES = [
@@ -42,24 +42,24 @@ const PAIN_POINTS = [
 ];
 
 const GEOGRAPHIES = [
-  { id: 'global',         label: 'Global 🌍' },
+  { id: 'global',         label: 'Global ' },
   { id: 'north-america',  label: 'North America 🇺🇸' },
   { id: 'europe',         label: 'Europe 🇪🇺' },
-  { id: 'asia',           label: 'Asia 🌏' },
+  { id: 'asia',           label: 'Asia ' },
   { id: 'india',          label: 'India 🇮🇳' },
 ];
 
 const AI_MODELS = [
-  { id: 'ollama', icon: '🖥️', label: 'Local Ollama', desc: 'Runs on your server. Zero data egress. Best for privacy.', badge: 'Recommended' },
-  { id: 'cloud',  icon: '☁️', label: 'Cloud API',    desc: 'OpenAI or Groq. Faster, no local setup needed.', badge: 'Easier setup' },
-  { id: 'skip',   icon: '⏭️', label: 'Skip for now', desc: 'Set up enrichment later in Settings.', badge: null },
+  { id: 'ollama', icon: '', label: 'Local Ollama', desc: 'Runs on your server. Zero data egress. Best for privacy.', badge: 'Recommended' },
+  { id: 'cloud',  icon: '', label: 'Cloud API',    desc: 'OpenAI or Groq. Faster, no local setup needed.', badge: 'Easier setup' },
+  { id: 'skip',   icon: '⏭', label: 'Skip for now', desc: 'Set up enrichment later in Settings.', badge: null },
 ];
 
 const LEAD_SOURCES = [
-  { id: 'github',     icon: '🐙', label: 'GitHub',     desc: 'Developers, CTOs, open-source founders' },
-  { id: 'hackernews', icon: '🟠', label: 'HackerNews', desc: '"Who wants to be hired" threads' },
-  { id: 'gitlab',     icon: '🦊', label: 'GitLab',     desc: 'Engineering-focused profiles' },
-  { id: 'google',     icon: '🔍', label: 'Google',     desc: 'Custom keyword targeting via CSE' },
+  { id: 'github',     icon: '', label: 'GitHub',     desc: 'Developers, CTOs, open-source founders' },
+  { id: 'hackernews', icon: '', label: 'HackerNews', desc: '"Who wants to be hired" threads' },
+  { id: 'gitlab',     icon: '', label: 'GitLab',     desc: 'Engineering-focused profiles' },
+  { id: 'google',     icon: '', label: 'Google',     desc: 'Custom keyword targeting via CSE' },
 ];
 
 const CLOUD_PROVIDERS = [
@@ -134,7 +134,7 @@ function ProgressBar({ step }) {
       </div>
       <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--border-md)' }}>
         <div className="h-full rounded-full transition-all duration-500 ease-out"
-          style={{ width: `${(step / TOTAL_STEPS) * 100}%`, background: 'linear-gradient(90deg,var(--accent),#ff8866)' }} />
+          style={{ width: `${(step / TOTAL_STEPS) * 100}%`, background: 'var(--accent)' }} />
       </div>
     </div>
   );
@@ -144,7 +144,7 @@ function ProgressBar({ step }) {
 
 function StepHeader({ step, title, subtitle }) {
   return (
-    <div className="px-8 pt-5 pb-4 animate-slide-up">
+    <div className="px-8 pt-5 pb-4 ">
       <span className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>
         Step {step}
       </span>
@@ -198,7 +198,7 @@ function Confetti() {
 
 function Step1({ data, onChange }) {
   return (
-    <div className="px-8 pb-2 space-y-5 animate-slide-up">
+    <div className="px-8 pb-2 space-y-5 ">
       <div>
         <label className="label">What category best fits?</label>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-2">
@@ -211,14 +211,14 @@ function Step1({ data, onChange }) {
                   onChange('_lastTemplate', cat.template);
                 }
               }}
-              className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-semibold transition-all duration-150 active:scale-[0.97]"
+              className="flex items-center gap-2 px-3 py-2.5 rounded-md text-left text-xs font-semibold transition-all duration-150 active:scale-[0.97]"
               style={{
                 border: `2px solid ${data.category === cat.id ? 'var(--accent)' : 'var(--border-md)'}`,
                 background: data.category === cat.id ? 'var(--accent-subtle)' : 'var(--card)',
                 color: data.category === cat.id ? 'var(--accent)' : 'var(--text-2)',
                 fontFamily: 'var(--font-display)',
               }}>
-              <span className="text-base">{cat.emoji}</span>{cat.label}
+              {cat.label}
             </button>
           ))}
         </div>
@@ -235,13 +235,13 @@ function Step1({ data, onChange }) {
           value={data.productDesc} onChange={(e) => onChange('productDesc', e.target.value)} />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl p-3" style={{ background: 'var(--success-bg)', border: '1px solid rgba(34,166,99,0.2)' }}>
+        <div className="rounded-md p-3" style={{ background: 'var(--success-bg)', border: '1px solid rgba(34,166,99,0.2)' }}>
           <p className="text-xs font-bold mb-1" style={{ color: 'var(--success)', fontFamily: 'var(--font-mono)' }}>✓ Strong example</p>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>
             "We build a DevOps platform for engineering teams at 10–100 person SaaS companies that reduces deployment time by 80%."
           </p>
         </div>
-        <div className="rounded-xl p-3" style={{ background: 'var(--error-bg)', border: '1px solid rgba(229,55,58,0.2)' }}>
+        <div className="rounded-md p-3" style={{ background: 'var(--error-bg)', border: '1px solid rgba(229,55,58,0.2)' }}>
           <p className="text-xs font-bold mb-1" style={{ color: 'var(--error)', fontFamily: 'var(--font-mono)' }}>✗ Too vague</p>
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-2)' }}>
             "We make software for businesses."
@@ -267,19 +267,19 @@ function Step2({ data, onChange }) {
   };
 
   return (
-    <div className="px-8 pb-2 space-y-6 animate-slide-up">
+    <div className="px-8 pb-2 space-y-6 ">
       <div>
         <label className="label">Who's your buyer?</label>
         <div className="flex flex-wrap gap-2 mt-2">
           {BUYER_PERSONAS.map((p) => (
             <button key={p.id} onClick={() => toggleArr('personas', p.id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-semibold transition-all duration-150"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-semibold transition-all duration-150"
               style={{
                 border: `2px solid ${data.personas.includes(p.id) ? 'var(--accent)' : 'var(--border-md)'}`,
                 background: data.personas.includes(p.id) ? 'var(--accent-subtle)' : 'var(--card)',
                 color: data.personas.includes(p.id) ? 'var(--accent)' : 'var(--text-2)',
               }}>
-              {p.emoji} {p.label}
+              {p.label}
             </button>
           ))}
         </div>
@@ -289,7 +289,7 @@ function Step2({ data, onChange }) {
         <div className="grid grid-cols-4 gap-2 mt-2">
           {COMPANY_SIZES.map((s) => (
             <button key={s.id} onClick={() => onChange('companySize', data.companySize === s.id ? null : s.id)}
-              className="flex flex-col items-center justify-center py-3 rounded-xl text-center transition-all duration-150"
+              className="flex flex-col items-center justify-center py-3 rounded-md text-center transition-all duration-150"
               style={{
                 border: `2px solid ${data.companySize === s.id ? 'var(--accent)' : 'var(--border-md)'}`,
                 background: data.companySize === s.id ? 'var(--accent-subtle)' : 'var(--card)',
@@ -321,7 +321,7 @@ function Step2({ data, onChange }) {
         <div className="flex flex-wrap gap-2 mt-2">
           {GEOGRAPHIES.map((g) => (
             <button key={g.id} onClick={() => toggle('geography', g.id, true)}
-              className="px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-150"
+              className="px-3 py-1.5 rounded-md text-sm font-medium transition-all duration-150"
               style={{
                 border: `2px solid ${data.geography.includes(g.id) ? 'var(--accent)' : 'var(--border-md)'}`,
                 background: data.geography.includes(g.id) ? 'var(--accent-subtle)' : 'var(--card)',
@@ -344,13 +344,13 @@ function Step3({ data, onChange }) {
     onChange('sources', cur.includes(id) ? cur.filter((s) => s !== id) : [...cur, id]);
   };
   return (
-    <div className="px-8 pb-2 space-y-6 animate-slide-up">
+    <div className="px-8 pb-2 space-y-6 ">
       <div>
         <label className="label">AI enrichment model</label>
         <div className="grid grid-cols-3 gap-3 mt-2">
           {AI_MODELS.map((m) => (
             <button key={m.id} onClick={() => onChange('aiModel', m.id)}
-              className="relative flex flex-col items-center text-center gap-2 p-4 rounded-2xl transition-all duration-200"
+              className="relative flex flex-col items-center text-center gap-2 p-4 rounded-lg transition-all duration-200"
               style={{
                 border: `2px solid ${data.aiModel === m.id ? 'var(--accent)' : 'var(--border-md)'}`,
                 background: data.aiModel === m.id ? 'var(--accent-subtle)' : 'var(--card)',
@@ -361,7 +361,7 @@ function Step3({ data, onChange }) {
                   {m.badge}
                 </span>
               )}
-              <span className="text-2xl">{m.icon}</span>
+              
               <span className="text-xs font-bold" style={{ fontFamily: 'var(--font-display)', color: data.aiModel === m.id ? 'var(--accent)' : 'var(--text-1)' }}>{m.label}</span>
               <span className="text-[11px] leading-snug" style={{ color: 'var(--text-3)' }}>{m.desc}</span>
             </button>
@@ -389,7 +389,7 @@ function Step3({ data, onChange }) {
             <div className="flex gap-2">
               {CLOUD_PROVIDERS.map((cp) => (
                 <button key={cp.id} onClick={() => onChange('cloudProvider', cp.id)}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold transition-all"
+                  className="px-4 py-2 rounded-md text-sm font-semibold transition-all"
                   style={{
                     border: `2px solid ${data.cloudProvider === cp.id ? 'var(--accent)' : 'var(--border-md)'}`,
                     background: data.cloudProvider === cp.id ? 'var(--accent-subtle)' : 'var(--card)',
@@ -420,7 +420,7 @@ function Step3({ data, onChange }) {
                 background: data.sources.includes(src.id) ? 'var(--accent-subtle)' : 'var(--card)',
               }}>
               <div className="flex items-center gap-2 w-full">
-                <span className="text-xl">{src.icon}</span>
+                
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold" style={{ fontFamily: 'var(--font-display)', color: data.sources.includes(src.id) ? 'var(--accent)' : 'var(--text-1)' }}>{src.label}</p>
                   <p className="text-[11px] leading-snug" style={{ color: 'var(--text-3)' }}>{src.desc}</p>
@@ -442,7 +442,7 @@ function Step3({ data, onChange }) {
 
 function Step4({ data, onChange }) {
   return (
-    <div className="px-8 pb-2 space-y-7 animate-slide-up">
+    <div className="px-8 pb-2 space-y-7 ">
       <div>
         <div className="flex items-baseline justify-between mb-4">
           <label className="label mb-0">Daily lead target</label>
@@ -456,8 +456,8 @@ function Step4({ data, onChange }) {
           <span className="text-xs" style={{ color: 'var(--text-3)', fontFamily: 'var(--font-mono)' }}>200</span>
         </div>
       </div>
-      <div className="rounded-2xl p-5 space-y-3"
-        style={{ background: 'linear-gradient(135deg,var(--accent-subtle) 0%,transparent 100%)', border: '1px solid var(--accent-muted)' }}>
+      <div className="rounded-lg p-5 space-y-3"
+        style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-muted)' }}>
         <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--accent)', fontFamily: 'var(--font-mono)' }}>At this rate</p>
         <div className="grid grid-cols-3 gap-3 text-center">
           {[{ label: 'per day', value: data.dailyGoal }, { label: 'per week', value: data.dailyGoal * 7 }, { label: 'per month', value: data.dailyGoal * 30 }].map(({ label, value }) => (
@@ -474,7 +474,7 @@ function Step4({ data, onChange }) {
         <div className="grid grid-cols-4 gap-2 mt-2">
           {INTERVALS.map((inv) => (
             <button key={inv.val} onClick={() => onChange('interval', inv.val)}
-              className="py-2.5 rounded-xl text-sm font-bold transition-all duration-150"
+              className="py-2.5 rounded-md text-sm font-bold transition-all duration-150"
               style={{
                 border: `2px solid ${data.interval === inv.val ? 'var(--accent)' : 'var(--border-md)'}`,
                 background: data.interval === inv.val ? 'var(--accent-subtle)' : 'var(--card)',
@@ -494,17 +494,17 @@ function Step4({ data, onChange }) {
 
 function Step5({ data, score, saving, onSave }) {
   const summary = [
-    { label: 'Product',   value: data.productDesc.slice(0, 65) + (data.productDesc.length > 65 ? '…' : ''), icon: '📦' },
-    { label: 'Persona',   value: data.personas.length > 0 ? data.personas.join(', ') : 'Not set', icon: '🎯' },
-    { label: 'AI Model',  value: AI_MODELS.find((m) => m.id === data.aiModel)?.label ?? 'Skip', icon: '🧠' },
-    { label: 'Sources',   value: data.sources.length > 0 ? data.sources.join(' · ') : 'None', icon: '🔗' },
-    { label: 'Daily',     value: `${data.dailyGoal} leads / day`, icon: '📈' },
-    { label: 'Interval',  value: INTERVALS.find((i) => i.val === data.interval)?.label ?? '30 min', icon: '⏱️' },
+    { label: 'Product',   value: data.productDesc.slice(0, 65) + (data.productDesc.length > 65 ? '…' : ''), icon: '' },
+    { label: 'Persona',   value: data.personas.length > 0 ? data.personas.join(', ') : 'Not set', icon: '' },
+    { label: 'AI Model',  value: AI_MODELS.find((m) => m.id === data.aiModel)?.label ?? 'Skip', icon: '' },
+    { label: 'Sources',   value: data.sources.length > 0 ? data.sources.join(' · ') : 'None', icon: '' },
+    { label: 'Daily',     value: `${data.dailyGoal} leads / day`, icon: '' },
+    { label: 'Interval',  value: INTERVALS.find((i) => i.val === data.interval)?.label ?? '30 min', icon: '⏱' },
   ];
   return (
-    <div className="px-8 pb-2 space-y-5 animate-pop-in relative overflow-hidden">
+    <div className="px-8 pb-2 space-y-5  relative overflow-hidden">
       <Confetti />
-      <div className="flex items-center justify-between p-5 rounded-2xl"
+      <div className="flex items-center justify-between p-5 rounded-lg"
         style={{ background: 'var(--accent-subtle)', border: '1px solid var(--accent-muted)' }}>
         <div className="flex-1">
           <p className="text-sm font-bold mb-1" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-1)' }}>ICP Quality Score</p>
@@ -518,7 +518,7 @@ function Step5({ data, score, saving, onSave }) {
       </div>
       <div className="space-y-2">
         {summary.map(({ label, value, icon }, i) => (
-          <div key={label} className="flex items-center gap-3 px-4 py-3 rounded-xl animate-slide-up"
+          <div key={label} className="flex items-center gap-3 px-4 py-3 rounded-md "
             style={{ background: 'var(--card)', border: '1px solid var(--border)', animationDelay: `${i * 60}ms` }}>
             <span className="text-base w-6 text-center">{icon}</span>
             <span className="text-xs font-bold uppercase tracking-widest w-24 flex-shrink-0"
@@ -528,9 +528,9 @@ function Step5({ data, score, saving, onSave }) {
         ))}
       </div>
       <button onClick={onSave} disabled={saving}
-        className="w-full flex items-center justify-center gap-2.5 py-4 rounded-2xl font-bold text-base transition-all duration-200"
+        className="w-full flex items-center justify-center gap-2.5 py-4 rounded-lg font-bold text-base transition-all duration-200"
         style={{
-          background: 'linear-gradient(135deg,var(--accent) 0%,#ff8855 100%)',
+          background: 'var(--accent)',
           color: '#ffffff',
           fontFamily: 'var(--font-display)',
           boxShadow: '0 4px 20px rgba(255,85,51,0.35)',
@@ -614,7 +614,7 @@ export default function SetupWizard({ onComplete }) {
 
       await apiClient.post('/settings/setup/complete');
       localStorage.removeItem(LS_KEY);
-      toast.success('Setup complete — pipeline starting shortly 🚀');
+      toast.success('Setup complete — pipeline starting shortly ');
       onComplete();
     } catch {
       toast.error('Setup failed — please try again');
@@ -630,9 +630,9 @@ export default function SetupWizard({ onComplete }) {
       <div className="wizard-card overflow-hidden">
         {/* Brand header */}
         <div className="px-8 py-5 flex items-center justify-between"
-          style={{ background: 'linear-gradient(135deg,var(--accent-subtle) 0%,transparent 100%)', borderBottom: '1px solid var(--border)' }}>
+          style={{ background: 'var(--accent-subtle)', borderBottom: '1px solid var(--border)' }}>
           <div className="flex items-center gap-2.5">
-            <span className="text-xl">💧</span>
+            
             <span className="font-bold text-sm tracking-tight" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-1)' }}>Drip</span>
           </div>
           {step < TOTAL_STEPS && (
@@ -650,7 +650,7 @@ export default function SetupWizard({ onComplete }) {
           {step === 2 && <><StepHeader step={2} title="Who do you sell to?" subtitle="Define your ICP so Drip targets the right people." /><Step2 data={data} onChange={onChange} /></>}
           {step === 3 && <><StepHeader step={3} title="How will Drip find them?" subtitle="Pick your AI model and lead sources." /><Step3 data={data} onChange={onChange} /></>}
           {step === 4 && <><StepHeader step={4} title="Set your daily goal" subtitle="How many leads per day do you want Drip to find?" /><Step4 data={data} onChange={onChange} /></>}
-          {step === 5 && <><StepHeader step={5} title="Ready to launch 🚀" subtitle="Here's your configuration summary." /><Step5 data={data} score={icpScore} saving={saving} onSave={handleSave} /></>}
+          {step === 5 && <><StepHeader step={5} title="Ready to launch " subtitle="Here's your configuration summary." /><Step5 data={data} score={icpScore} saving={saving} onSave={handleSave} /></>}
         </div>
 
         {/* Navigation */}

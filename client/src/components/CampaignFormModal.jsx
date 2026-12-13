@@ -93,7 +93,7 @@ export default function CampaignFormModal({ campaign, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
-      <div className="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
+      <div className="w-full max-w-lg rounded-lg border shadow-sm overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
         <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: 'var(--border)' }}>
           <h2 className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>
             {isEdit ? 'Edit campaign' : 'New campaign'}

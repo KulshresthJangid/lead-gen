@@ -7,6 +7,7 @@ import { filter as dedupeFilter } from './deduplicator.js';
 import { applyScore } from './scoring.js';
 import { getChannel, EXCHANGE } from '../utils/rabbitmq.js';
 import logger from '../utils/logger.js';
+import * as tele from '../utils/pipelineTelemetry.js';
 
 const QUEUE = 'pipeline_jobs';
 
@@ -44,6 +45,7 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
   const stats = { scraped: 0, dupes: 0, inserted: 0, enriched: 0, errors: 0 };
 
   logger.info({ runId, tenantId, campaignId, triggeredBy }, '[PIPELINE] Starting');
+  tele.startRun(tenantId, campaignId, runId);
 
   await db.run(
     `INSERT INTO pipeline_log (run_id, tenant_id, campaign_id, started_at, status, triggered_by)
@@ -63,6 +65,7 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
       `UPDATE pipeline_log SET finished_at=?, status='failed', errors_json=? WHERE run_id=?`,
       [new Date().toISOString(), JSON.stringify(['Campaign not found']), runId],
     );
+    tele.finish(tenantId, campaignId, 'idle', 'Campaign not found');
     return;
   }
 
@@ -90,6 +93,7 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
 
   // Step 0: AI query generation + source expansion
   let scrapeTargets = campaignSources;
+  tele.setStage(tenantId, campaignId, 'query-gen', 'Generating search queries with the model');
   try {
     const [githubQs, googleQs, expanded] = await Promise.all([
       generateGitHubQueries(effectiveConfig),
@@ -126,26 +130,36 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
     }
 
     scrapeTargets = expandedSources;
+    tele.log(tenantId, campaignId, `Queries ready (${expandedSources.length} sources)`);
   } catch (err) {
+    tele.log(tenantId, campaignId, `Query generation failed, using campaign sources: ${err.message}`, 'warn');
     logger.warn({ err: err.message }, '[PIPELINE] Query gen/expansion failed — using campaign sources only');
   }
 
   // Step 1: Scrape
   let raw = [];
+  tele.setStage(tenantId, campaignId, 'scraping', `Scraping ${scrapeTargets.length || 'default'} sources`);
   try {
-    raw = await scrapeLeads(scrapeTargets);
+    raw = await scrapeLeads(scrapeTargets, {
+      onSource: (r) => tele.sourceResult(tenantId, campaignId, r),
+      onStage: (m) => tele.log(tenantId, campaignId, m),
+    });
     stats.scraped = raw.length;
+    tele.count(tenantId, campaignId, { scraped: raw.length });
   } catch (err) {
     errors.push(`Scraper: ${err.message}`);
+    tele.log(tenantId, campaignId, `Scraper failed: ${err.message}`, 'error');
     logger.error({ runId, err }, '[PIPELINE] Scraper failed');
   }
 
   // Step 2: Dedup (tenant-scoped)
   let unique = raw;
+  tele.setStage(tenantId, campaignId, 'dedupe', `Checking ${raw.length} leads against existing`);
   try {
     const result = await dedupeFilter(db, raw, tenantId);
     unique = result.unique;
     stats.dupes = result.dupes.length;
+    tele.count(tenantId, campaignId, { dupes: stats.dupes });
   } catch (err) {
     errors.push(`Dedup: ${err.message}`);
     logger.error({ runId, err }, '[PIPELINE] Dedup failed');
@@ -153,15 +167,18 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
 
   // Step 3: Insert
   let inserted = [];
+  tele.setStage(tenantId, campaignId, 'insert', `Saving ${unique.length} new leads`);
   try {
     inserted = await db.insertLeads(unique.map(applyScore), tenantId, campaignId);
     stats.inserted = inserted.length;
+    tele.count(tenantId, campaignId, { inserted: inserted.length });
   } catch (err) {
     errors.push(`DB insert: ${err.message}`);
     logger.error({ runId, err }, '[PIPELINE] Insert failed');
   }
 
   stats.errors = errors.length;
+  tele.count(tenantId, campaignId, { errors: errors.length });
 
   await db.run(
     `UPDATE pipeline_log
@@ -187,5 +204,10 @@ async function runCampaignPipeline(tenantId, campaignId, triggeredBy, db, channe
     }
   }
 
+  if (inserted.length > 0) {
+    tele.setStage(tenantId, campaignId, 'enriching', 'Queued for AI enrichment of the best leads');
+  } else {
+    tele.finish(tenantId, campaignId, 'idle', 'Done: no new leads');
+  }
   logger.info({ runId, stats }, '[PIPELINE] Done');
 }

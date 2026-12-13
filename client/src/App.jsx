@@ -133,12 +133,12 @@ function Sidebar() {
           width: '24px', height: '24px', borderRadius: '6px',
           background: 'var(--accent)', flexShrink: 0,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: '12px', boxShadow: '0 0 14px rgba(99,102,241,0.45)',
+          fontSize: '12px', fontWeight: 700, color: '#fff',
         }}>
-          💧
+          D
         </div>
         <span style={{
-          fontWeight: 800, fontSize: '15px', letterSpacing: '-0.4px',
+          fontWeight: 600, fontSize: '15px', letterSpacing: '-0.2px',
           color: 'var(--text-1)', whiteSpace: 'nowrap',
           opacity: showLabels ? 1 : 0, transition: 'opacity 100ms',
         }}>
@@ -170,7 +170,7 @@ function Sidebar() {
                     <span style={{
                       position: 'absolute', top: '-2px', right: '-3px',
                       width: '6px', height: '6px', borderRadius: '50%',
-                      backgroundColor: '#22c55e', boxShadow: '0 0 6px #22c55e',
+                      backgroundColor: '#22c55e',
                       animation: 'pulsePing 1.5s ease-in-out infinite',
                     }} />
                   )}
@@ -378,10 +378,9 @@ function Splash() {
           width: '40px', height: '40px', borderRadius: '10px',
           background: 'var(--accent)', fontSize: '20px',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: '0 0 24px rgba(99,102,241,0.50)',
-          animation: 'pulsePing 1.5s ease-in-out infinite',
+          color: '#fff', fontWeight: 700,
         }}>
-          💧
+          D
         </div>
         <p style={{ fontSize: '12px', color: 'var(--text-3)', letterSpacing: '0.06em' }}>Loading…</p>
       </div>

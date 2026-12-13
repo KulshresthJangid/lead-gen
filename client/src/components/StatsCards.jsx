@@ -14,11 +14,11 @@ function StatCard({ label, value, icon: Icon, loading, delay }) {
   return (
     <div
       className="card p-4 flex items-start gap-3.5 cursor-default
-        hover:-translate-y-0.5 transition-all duration-200 hover:shadow-md animate-slide-up"
+        hover:-translate-y-0.5 transition-all duration-200 hover:shadow-md "
       style={{ animationDelay: `${delay}ms` }}
     >
       <div
-        className="p-2.5 rounded-xl flex-shrink-0"
+        className="p-2.5 rounded-md flex-shrink-0"
         style={{ backgroundColor: 'var(--hover)', color: 'var(--text-2)' }}
       >
         <Icon className="w-4 h-4" />
@@ -27,7 +27,7 @@ function StatCard({ label, value, icon: Icon, loading, delay }) {
         {loading ? (
           <div className="h-7 w-16 animate-pulse rounded-lg mb-1" style={{ backgroundColor: 'var(--hover)' }} />
         ) : (
-          <p className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-1)' }}>
+          <p className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-1)' }}>
             {value?.toLocaleString?.() ?? value ?? '—'}
           </p>
         )}

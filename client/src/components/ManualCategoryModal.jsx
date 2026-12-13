@@ -7,10 +7,10 @@ import apiClient from '../api/client.js';
 import CategoryBadge from './CategoryBadge.jsx';
 
 const CATEGORIES = [
-  { value: 'hot', label: '🔥 Hot', desc: 'Strong ICP fit, ready to contact' },
-  { value: 'warm', label: '🌡 Warm', desc: 'Partial fit, worth nurturing' },
-  { value: 'cold', label: '❄️ Cold', desc: 'Weak fit, low priority' },
-  { value: 'disqualified', label: '🚫 Disqualified', desc: 'Not a match' },
+  { value: 'hot', label: 'Hot', desc: 'Strong ICP fit, ready to contact' },
+  { value: 'warm', label: 'Warm', desc: 'Partial fit, worth nurturing' },
+  { value: 'cold', label: '❄Cold', desc: 'Weak fit, low priority' },
+  { value: 'disqualified', label: 'Disqualified', desc: 'Not a match' },
   { value: 'pending', label: '⏳ Pending', desc: 'Needs more review' },
 ];
 
@@ -77,7 +77,7 @@ export default function ManualCategoryModal({ lead, isOpen, onClose }) {
       style={{ background: 'rgba(0,0,0,0.5)' }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg shadow-sm w-full max-w-xl max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between p-5 border-b border-gray-100">
           <div>
@@ -121,7 +121,7 @@ export default function ManualCategoryModal({ lead, isOpen, onClose }) {
                 <button
                   key={cat.value}
                   onClick={() => setCategory(cat.value)}
-                  className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-md border-2 text-left transition-all ${
                     category === cat.value
                       ? 'border-indigo-500 bg-indigo-50'
                       : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'

@@ -98,7 +98,7 @@ export default function LeadDetail() {
   const isEnriched = !!(lead.enriched_at || lead.pain_points || lead.reason_for_outreach);
 
   return (
-    <div className="max-w-4xl space-y-6 animate-slide-up">
+    <div className="max-w-4xl space-y-6 ">
       {/* Header */}
       <div className="flex items-center gap-4">
         <button
@@ -111,7 +111,7 @@ export default function LeadDetail() {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className="text-2xl font-black truncate" style={{ color: 'var(--text-1)' }}>{lead.full_name}</h1>
+          <h1 className="text-2xl font-semibold truncate" style={{ color: 'var(--text-1)' }}>{lead.full_name}</h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-3)' }}>
             {lead.job_title && `${lead.job_title} · `}
             {lead.company_name}
@@ -241,7 +241,7 @@ export default function LeadDetail() {
         <div className="space-y-4">
           {lead.confidence_score != null && (
             <div className="card p-4 text-center">
-              <p className="text-3xl font-black" style={{ color: 'var(--text-1)' }}>{lead.confidence_score}%</p>
+              <p className="text-3xl font-semibold" style={{ color: 'var(--text-1)' }}>{lead.confidence_score}%</p>
               <p className="text-xs mt-1" style={{ color: 'var(--text-3)' }}>AI Confidence Score</p>
             </div>
           )}

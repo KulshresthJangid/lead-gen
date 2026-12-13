@@ -112,7 +112,7 @@ function MembersTab({ user, members, departments, onRefresh }) {
   return (
     <div className="space-y-6">
       {canManage && (
-        <div className="rounded-2xl border p-5" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
+        <div className="rounded-lg border p-5" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
           <h2 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--text-1)' }}>
             <UserPlus className="w-4 h-4" />
             Add team member
@@ -159,7 +159,7 @@ function MembersTab({ user, members, departments, onRefresh }) {
         </div>
       )}
 
-      <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
+      <div className="rounded-lg border overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
         <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: 'var(--border)' }}>
           <Users className="w-4 h-4" style={{ color: 'var(--text-3)' }} />
           <h2 className="text-sm font-semibold" style={{ color: 'var(--text-1)' }}>Members ({members.length})</h2>
@@ -229,8 +229,8 @@ function MembersTab({ user, members, departments, onRefresh }) {
       </div>
 
       {resetTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="rounded-2xl border p-6 w-full max-w-sm"
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="rounded-lg border p-6 w-full max-w-sm"
             style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
             <h3 className="text-sm font-semibold mb-4" style={{ color: 'var(--text-1)' }}>
               Reset password for {resetTarget.name || resetTarget.email}
@@ -313,7 +313,7 @@ function DepartmentsTab({ departments, onRefresh }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border p-5" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
+      <div className="rounded-lg border p-5" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
         <h2 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--text-1)' }}>
           <Building2 className="w-4 h-4" />
           New department
@@ -336,7 +336,7 @@ function DepartmentsTab({ departments, onRefresh }) {
         </form>
       </div>
 
-      <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
+      <div className="rounded-lg border overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
         <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
           {departments.length === 0 && (
             <li className="px-5 py-8 text-sm text-center" style={{ color: 'var(--text-3)' }}>No departments yet</li>
@@ -422,7 +422,7 @@ function PermissionsTab({ members }) {
       <p className="text-sm" style={{ color: 'var(--text-3)' }}>
         Override screen access per user. Owners and admins always have full access. Click a row to load, then toggle.
       </p>
-      <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
+      <div className="rounded-lg border overflow-hidden" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -531,7 +531,7 @@ export default function TeamSettings() {
         </p>
       </div>
 
-      <div className="flex gap-1 p-1 rounded-xl w-fit" style={{ backgroundColor: 'var(--surface)' }}>
+      <div className="flex gap-1 p-1 rounded-md w-fit" style={{ backgroundColor: 'var(--surface)' }}>
         {TABS.map(t => {
           const Icon = t.icon;
           const active = tab === t.key;

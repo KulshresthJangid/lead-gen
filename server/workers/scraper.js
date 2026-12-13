@@ -701,8 +701,21 @@ async function scrapeBusinessListDirectory(baseUrl) {
  *  - Google CSE: target queries + AI runtime queries (up to 15 total).
  *  - GitLab / Custom: each target individually.
  */
-export async function scrapeLeads(targets = []) {
+export async function scrapeLeads(targets = [], hooks = {}) {
   const allLeads = [];
+
+  // Run one source: a failure is recorded and skipped, it no longer aborts the whole run.
+  const run = async (name, fn) => {
+    const t0 = Date.now();
+    try {
+      const batch = await fn();
+      allLeads.push(...batch);
+      hooks.onSource?.({ name, found: batch.length, ms: Date.now() - t0 });
+    } catch (err) {
+      logger.warn({ name, err: err.message }, '[SCRAPER] Source failed');
+      hooks.onSource?.({ name, found: 0, ms: Date.now() - t0, error: err.message });
+    }
+  };
 
   const githubTargets = targets.filter(
     t => t.type === 'github' || t.url?.includes('github.com'),
@@ -731,8 +744,7 @@ export async function scrapeLeads(targets = []) {
     const queries = [...new Set([...targetQueries, ...poolQueries])];
     logger.info({ count: queries.length }, '[SCRAPER] GitHub queries this run');
     for (const q of queries) {
-      const batch = await scrapeGitHubBios(q);
-      allLeads.push(...batch);
+      await run(`GitHub "${q}"`, () => scrapeGitHubBios(q));
     }
   }
 
@@ -741,14 +753,12 @@ export async function scrapeLeads(targets = []) {
     ? [...new Set(hnTargets.map(t => t.query || ''))]
     : (targets.length === 0 ? [''] : []);
   for (const keyword of hnKeywords) {
-    const batch = await scrapeHackerNews(keyword);
-    allLeads.push(...batch);
+    await run(`HackerNews ${keyword || 'threads'}`, () => scrapeHackerNews(keyword));
   }
   // Also always scrape the "Who is hiring?" thread when HN targets are present
   // — gives company/startup emails (better B2B signal than job seeker emails)
   if (hnTargets.length > 0 || targets.length === 0) {
-    const hiringBatch = await scrapeHackerNewsHiring();
-    allLeads.push(...hiringBatch);
+    await run('HackerNews hiring', () => scrapeHackerNewsHiring());
   }
 
   // Google CSE: target queries + AI runtime queries
@@ -757,37 +767,35 @@ export async function scrapeLeads(targets = []) {
     const combined = [...new Set([...targetQueries, ...runtimeGooglePool])];
     logger.info({ count: combined.length }, '[SCRAPER] Google CSE queries this run');
     for (const q of combined.slice(0, 15)) {
-      const batch = await scrapeGoogle(q);
-      allLeads.push(...batch);
+      await run(`Google "${q}"`, () => scrapeGoogle(q));
     }
   }
 
   // GitLab: each target individually
   for (const t of gitlabTargets) {
-    const batch = await scrapeGitLab(t.query || 'developer');
-    allLeads.push(...batch);
+    await run(`GitLab "${t.query || 'developer'}"`, () => scrapeGitLab(t.query || 'developer'));
   }
 
   // Custom URLs: each target individually
   for (const t of customTargets) {
-    const batch = await scrapeCustomUrl(t.url, t.selectors || {});
-    allLeads.push(...batch);
+    await run(`Custom ${t.url}`, () => scrapeCustomUrl(t.url, t.selectors || {}));
   }
 
   // BusinessGhana directory: each target individually
   for (const t of businessGhanaTargets) {
-    const batch = await scrapeBusinessGhanaDirectory(t.url);
-    allLeads.push(...batch);
+    await run(`BusinessGhana ${t.url}`, () => scrapeBusinessGhanaDirectory(t.url));
   }
 
   // BusinessList.* directories (Nigeria, Kenya, ...): each target individually
   for (const t of businessListTargets) {
-    const batch = await scrapeBusinessListDirectory(t.url);
-    allLeads.push(...batch);
+    await run(`BusinessList ${t.url}`, () => scrapeBusinessListDirectory(t.url));
   }
 
   // Leads with a company website but no email: look for a public contact address on the site.
+  hooks.onStage?.('Looking up contact emails on company sites');
+  const t1 = Date.now();
   await fillEmailsFromSites(allLeads);
+  hooks.onSource?.({ name: 'Site email lookup', found: allLeads.filter((l) => l.email).length, ms: Date.now() - t1 });
 
   // Deduplicate within this batch — by email when present, else by phone.
   // A lead needs at least one valid contact method to survive at all;

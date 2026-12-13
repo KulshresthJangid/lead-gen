@@ -18,17 +18,17 @@ const FILTERS = [
 function StatPill({ label, value, icon: Icon, delay = 0 }) {
   return (
     <div
-      className="card p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-all duration-200 animate-slide-up"
+      className="card p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-all duration-200 "
       style={{ animationDelay: `${delay}ms` }}
     >
       <div
-        className="p-2 rounded-xl flex-shrink-0"
+        className="p-2 rounded-md flex-shrink-0"
         style={{ backgroundColor: 'var(--hover)', color: 'var(--text-2)' }}
       >
         <Icon className="w-4 h-4" />
       </div>
       <div>
-        <p className="text-xl font-black" style={{ color: 'var(--text-1)' }}>{value ?? '—'}</p>
+        <p className="text-xl font-semibold" style={{ color: 'var(--text-1)' }}>{value ?? '—'}</p>
         <p className="text-[10px] uppercase tracking-wider font-semibold mt-0.5" style={{ color: 'var(--text-3)' }}>{label}</p>
       </div>
     </div>
@@ -54,7 +54,7 @@ function EventCard({ event, idx }) {
 
   return (
     <div
-      className="card animate-slide-up"
+      className="card "
       style={{ ...leftBorderStyle, borderRadius: '12px', animationDelay: `${Math.min(idx * 20, 300)}ms` }}
     >
       <div className="p-4">
@@ -178,7 +178,7 @@ function EventCard({ event, idx }) {
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--text-3)' }}>Prompt</p>
                     <pre
-                      className="text-[11px] rounded-xl p-3 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed max-h-36 overflow-y-auto border text-xs"
+                      className="text-[11px] rounded-md p-3 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed max-h-36 overflow-y-auto border text-xs"
                       style={{ backgroundColor: 'var(--bg)', color: 'var(--text-2)', borderColor: 'var(--border)' }}
                     >
                       {event.prompt_preview}
@@ -189,7 +189,7 @@ function EventCard({ event, idx }) {
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--text-3)' }}>Response</p>
                     <pre
-                      className="text-[11px] rounded-xl p-3 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed max-h-36 overflow-y-auto border"
+                      className="text-[11px] rounded-md p-3 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed max-h-36 overflow-y-auto border"
                       style={{
                         backgroundColor: 'var(--bg)',
                         color: isFailed ? 'var(--text-2)' : 'var(--text-1)',
@@ -239,11 +239,11 @@ export default function AiLogs() {
   const avgSec    = s?.avgDuration > 0 ? `${(s.avgDuration / 1000).toFixed(1)}s` : '—';
 
   return (
-    <div className="space-y-5 animate-slide-up">
+    <div className="space-y-5 ">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black" style={{ color: 'var(--text-1)' }}>AI Event Logs</h1>
+          <h1 className="text-2xl font-semibold" style={{ color: 'var(--text-1)' }}>AI Event Logs</h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-3)' }}>
             Every call sent to Ollama · Mistral 7B
           </p>
@@ -284,7 +284,7 @@ export default function AiLogs() {
             <button
               key={f.key}
               onClick={() => { setFilter(f.key); setPage(1); }}
-              className="px-3.5 py-1.5 text-xs font-semibold rounded-xl transition-all duration-150 border"
+              className="px-3.5 py-1.5 text-xs font-semibold rounded-md transition-all duration-150 border"
               style={isActive
                 ? { backgroundColor: 'var(--btn-bg)', color: 'var(--btn-text)', borderColor: 'var(--btn-bg)' }
                 : { backgroundColor: 'var(--hover)', color: 'var(--text-2)', borderColor: 'var(--border)' }
@@ -311,9 +311,9 @@ export default function AiLogs() {
           ))}
         </div>
       ) : !data?.events?.length ? (
-        <div className="card p-16 text-center animate-pop-in">
+        <div className="card p-16 text-center ">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-4"
+            className="w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-4"
             style={{ backgroundColor: 'var(--hover)', color: 'var(--text-3)' }}
           >
             <Bot className="w-6 h-6" />

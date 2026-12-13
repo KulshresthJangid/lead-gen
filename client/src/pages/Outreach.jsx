@@ -6,9 +6,9 @@ import {
 import toast from 'react-hot-toast';
 
 const QUALITY_OPTIONS = [
-  { value: 'hot',  label: '🔥 Hot',  desc: 'High-intent leads' },
-  { value: 'warm', label: '☀️ Warm', desc: 'Moderate-fit leads' },
-  { value: 'cold', label: '🧊 Cold', desc: 'Early-stage leads' },
+  { value: 'hot',  label: 'Hot',  desc: 'High-intent leads' },
+  { value: 'warm', label: 'Warm', desc: 'Moderate-fit leads' },
+  { value: 'cold', label: 'Cold', desc: 'Early-stage leads' },
 ];
 
 function Field({ label, hint, children }) {
@@ -24,7 +24,7 @@ function Field({ label, hint, children }) {
 }
 
 function inputClass() {
-  return 'w-full rounded-xl px-3.5 py-2.5 text-sm outline-none transition-all border focus:ring-2 focus:ring-[var(--accent)] focus:border-[var(--accent)]';
+  return 'w-full rounded-md px-3.5 py-2.5 text-sm outline-none transition-all border focus:ring-2 focus:ring-[var(--accent)] focus:border-[var(--accent)]';
 }
 
 function inputStyle() {
@@ -164,7 +164,7 @@ export default function Outreach() {
                 key={value}
                 type="button"
                 onClick={() => set('quality', value)}
-                className="flex flex-col items-start px-3.5 py-2.5 rounded-xl border text-sm transition-all"
+                className="flex flex-col items-start px-3.5 py-2.5 rounded-md border text-sm transition-all"
                 style={{
                   borderColor: form.quality === value ? 'var(--accent)' : 'var(--border-md)',
                   backgroundColor: form.quality === value ? 'rgba(255,85,51,0.07)' : 'var(--bg)',
@@ -230,7 +230,7 @@ export default function Outreach() {
         {/* File attachments */}
         <Field label="Attachments" hint="optional — attached to every email">
           <div
-            className="rounded-xl border-2 border-dashed p-4 text-center cursor-pointer transition-colors hover:opacity-80"
+            className="rounded-md border-2 border-dashed p-4 text-center cursor-pointer transition-colors hover:opacity-80"
             style={{ borderColor: 'var(--border-md)', backgroundColor: 'var(--bg)' }}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -269,7 +269,7 @@ export default function Outreach() {
             type="button"
             onClick={handlePreview}
             disabled={previewLoading}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-md text-sm font-medium border transition-all disabled:opacity-50"
             style={{ borderColor: 'var(--border-md)', color: 'var(--text-2)', backgroundColor: 'var(--bg)' }}
           >
             {previewLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
@@ -280,7 +280,7 @@ export default function Outreach() {
             type="button"
             onClick={handleSend}
             disabled={loading}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-semibold transition-all disabled:opacity-50"
             style={{ backgroundColor: 'var(--accent)', color: '#fff', boxShadow: '0 2px 8px rgba(255,85,51,0.3)' }}
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
@@ -312,7 +312,7 @@ export default function Outreach() {
           )}
           {preview.sampleBody && (
             <div
-              className="mt-2 rounded-xl p-4 text-sm whitespace-pre-wrap leading-relaxed border"
+              className="mt-2 rounded-md p-4 text-sm whitespace-pre-wrap leading-relaxed border"
               style={{ backgroundColor: 'var(--bg)', color: 'var(--text-2)', borderColor: 'var(--border-md)' }}
             >
               {preview.sampleBody}
@@ -335,7 +335,7 @@ export default function Outreach() {
               { label: 'Skipped', value: result.skipped, color: 'var(--text-3)' },
               { label: 'Total',   value: result.total,   color: 'var(--text-2)' },
             ].map(({ label, value, color }) => (
-              <div key={label} className="rounded-xl p-3" style={{ backgroundColor: 'var(--bg)' }}>
+              <div key={label} className="rounded-md p-3" style={{ backgroundColor: 'var(--bg)' }}>
                 <p className="text-xl font-bold" style={{ color }}>{value}</p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-3)' }}>{label}</p>
               </div>
