@@ -26,7 +26,7 @@ const settingsSchema = z.object({
       url: z.string().optional(),
       type: z.string().optional(),
       query: z.string().optional(),
-      selectors: z.record(z.string()).optional(),
+      selectors: z.record(z.string(), z.string()).optional(),
     }).passthrough(),
   ).optional(),
 });
