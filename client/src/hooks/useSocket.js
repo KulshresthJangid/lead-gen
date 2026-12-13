@@ -34,14 +34,14 @@ export function useSocket(callbacks = {}) {
     const s = getSocket();
 
     function onNewLeads(data) {
-      toast.success(`🎯 ${data.count} new lead${data.count !== 1 ? 's' : ''} added!`);
+      toast.success(`${data.count} new lead${data.count !== 1 ? 's' : ''} added!`);
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.invalidateQueries({ queryKey: ['stats'] });
       cbRef.current.onNewLeads?.(data);
     }
 
     function onOllamaOffline() {
-      toast.error('⚠ Ollama offline — enrichment paused', { duration: 6000 });
+      toast.error('Ollama offline. Enrichment paused.', { duration: 6000 });
       cbRef.current.onOllamaOffline?.();
     }
 
@@ -54,6 +54,10 @@ export function useSocket(callbacks = {}) {
       cbRef.current.onPipelineDone?.(data);
     }
 
+    function onPipelineProgress(data) {
+      cbRef.current.onPipelineProgress?.(data);
+    }
+
     function onPipelineError(data) {
       toast.error(`Pipeline error: ${data.error}`);
     }
@@ -63,6 +67,7 @@ export function useSocket(callbacks = {}) {
     s.on('pipeline_start', onPipelineStart);
     s.on('pipeline_done', onPipelineDone);
     s.on('pipeline_error', onPipelineError);
+    s.on('pipeline_progress', onPipelineProgress);
 
     return () => {
       s.off('new_leads', onNewLeads);
@@ -70,6 +75,7 @@ export function useSocket(callbacks = {}) {
       s.off('pipeline_start', onPipelineStart);
       s.off('pipeline_done', onPipelineDone);
       s.off('pipeline_error', onPipelineError);
+      s.off('pipeline_progress', onPipelineProgress);
     };
   }, [queryClient]);
 

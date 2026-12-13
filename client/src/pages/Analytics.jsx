@@ -74,7 +74,7 @@ export default function Analytics() {
       {/* Header + source picker */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-black" style={{ color: 'var(--text-1)' }}>Analytics</h1>
+          <h1 className="text-2xl font-semibold" style={{ color: 'var(--text-1)' }}>Analytics</h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-3)' }}>
             Pipeline performance · <span style={{ color: 'var(--text-2)' }}>{activeLabel}</span>
           </p>
@@ -86,7 +86,7 @@ export default function Analytics() {
             <button
               key={s.value}
               onClick={() => setSource(s.value)}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150"
+              className="px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-150"
               style={source === s.value
                 ? { backgroundColor: 'var(--btn-bg)', color: 'var(--btn-text)' }
                 : { backgroundColor: 'var(--hover)', color: 'var(--text-3)' }
@@ -107,7 +107,7 @@ export default function Analytics() {
           { label: 'Dupe Skip Rate', value: `${stats?.duplicateSkipRate ?? 0}%` },
         ].map(({ label, value }) => (
           <div key={label} className="card p-4 text-center">
-            <p className="text-2xl font-black" style={{ color: 'var(--text-1)' }}>{value}</p>
+            <p className="text-2xl font-semibold" style={{ color: 'var(--text-1)' }}>{value}</p>
             <p className="text-xs mt-1 uppercase tracking-wider font-semibold" style={{ color: 'var(--text-3)' }}>{label}</p>
           </div>
         ))}

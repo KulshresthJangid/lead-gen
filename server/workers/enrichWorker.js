@@ -4,6 +4,7 @@ import { enrichBatch, refineOutreach } from './enricher.js';
 import { getChannel, EXCHANGE } from '../utils/rabbitmq.js';
 import { getIo } from './scheduler.js';
 import logger from '../utils/logger.js';
+import * as tele from '../utils/pipelineTelemetry.js';
 
 const QUEUE = 'enrich_jobs';
 
@@ -62,7 +63,12 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
     );
   }
 
-  if (!leads.length) return;
+  if (!leads.length) {
+    if (tele.get(tenantId, campaignId)) tele.finish(tenantId, campaignId, 'idle', 'Done: no hot leads to enrich');
+    return;
+  }
+  tele.enrichProgress(tenantId, campaignId, { total: leads.length, done: 0, current: null });
+  tele.setStage(tenantId, campaignId, 'enriching', `Enriching ${leads.length} hot leads`);
 
   logger.info({ count: leads.length, tenantId }, '[ENRICH-WORKER] Enriching batch');
 
@@ -70,6 +76,8 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
     confidence_score=?, enriched_at=?, status=? WHERE id=? AND tenant_id=?`;
 
   for (const lead of leads) {
+    const t0 = Date.now();
+    tele.enrichProgress(tenantId, campaignId, { current: lead.company || lead.email || lead.name || 'lead' });
     try {
       const [enriched] = await enrichBatch([lead], config, io);
       const [refined]  = await refineOutreach([enriched], config);
@@ -94,7 +102,14 @@ async function runEnrichBatch(tenantId, campaignId, runId, leadIds) {
         `UPDATE leads SET enrichment_attempts = enrichment_attempts + 1 WHERE id = ? AND tenant_id = ?`,
         [lead.id, tenantId],
       ).catch(() => {});
+      tele.log(tenantId, campaignId, `Enrich failed: ${err.message}`, 'warn');
     }
+    const r = tele.get(tenantId, campaignId);
+    tele.enrichProgress(tenantId, campaignId, { done: (r?.enrich.done || 0) + 1, lastCallMs: Date.now() - t0 });
+  }
+  if (tele.get(tenantId, campaignId)) {
+    tele.count(tenantId, campaignId, { enriched: tele.get(tenantId, campaignId).enrich.done });
+    tele.finish(tenantId, campaignId, 'idle', 'Run complete');
   }
 
   if (runId) {

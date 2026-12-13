@@ -30,7 +30,7 @@ export default function CampaignSwitcher({ onNewCampaign }) {
 
       {open && (
         <div
-          className="absolute left-3 right-3 top-full mt-1 rounded-xl border shadow-xl z-50 py-1 overflow-hidden"
+          className="absolute left-3 right-3 top-full mt-1 rounded-md border shadow-sm z-50 py-1 overflow-hidden"
           style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-md)' }}
         >
           {campaigns.map((c) => (

@@ -91,3 +91,30 @@ export async function publishJob(routingKey, payload) {
   );
   logger.debug({ routingKey }, '[RABBITMQ] Job published');
 }
+
+// Queue depth for the live panel. Uses a throwaway channel: a failed checkQueue
+// closes its channel, and that must never take down the main one.
+let _statsCache = { at: 0, value: null };
+export async function queueStats(names = ['pipeline_jobs', 'enrich_jobs']) {
+  if (!_conn) return { connected: false, queues: {} };
+  if (Date.now() - _statsCache.at < 5000 && _statsCache.value) return _statsCache.value;
+  const queues = {};
+  let ch;
+  try {
+    ch = await _conn.createChannel();
+    for (const n of names) {
+      try {
+        const q = await ch.checkQueue(n);
+        queues[n] = { waiting: q.messageCount, consumers: q.consumerCount };
+      } catch {
+        queues[n] = null;
+        ch = await _conn.createChannel().catch(() => null);
+        if (!ch) break;
+      }
+    }
+  } catch { /* connection unavailable */ } finally {
+    try { await ch?.close(); } catch { /* already closed */ }
+  }
+  _statsCache = { at: Date.now(), value: { connected: true, queues } };
+  return _statsCache.value;
+}

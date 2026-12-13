@@ -23,6 +23,7 @@ import departmentsRouter from './routes/departments.js';
 import outreachRouter from './routes/outreach.js';
 import { requireAuth } from './middleware/authMiddleware.js';
 import { initScheduler } from './workers/scheduler.js';
+import { setIo as setTelemetryIo } from './utils/pipelineTelemetry.js';
 import { connectRabbitMQ, onReconnect } from './utils/rabbitmq.js';
 import { startPipelineConsumer } from './workers/pipelineWorker.js';
 import { startEnrichConsumer } from './workers/enrichWorker.js';
@@ -102,6 +103,7 @@ async function start() {
       logger.warn({ err: err.message }, '[BOOT] RabbitMQ unavailable — pipeline workers inactive');
     }
 
+    setTelemetryIo(io);
     await initScheduler(io);
     httpServer.listen(PORT, () =>
       logger.info(`Server listening on http://localhost:${PORT}`),

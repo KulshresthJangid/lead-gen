@@ -311,7 +311,7 @@ export default function Settings() {
       {/* Danger Zone */}
       <Section title="Danger Zone" desc="Irreversible destructive operations.">
         <div className="space-y-3">
-          <div className="flex items-center justify-between p-4 bg-red-50 border border-red-200 rounded-xl">
+          <div className="flex items-center justify-between p-4 bg-red-50 border border-red-200 rounded-md">
             <div>
               <p className="text-sm font-medium text-red-800">Delete all leads</p>
               <p className="text-xs text-red-600">Permanently removes all lead records from the database.</p>
@@ -325,7 +325,7 @@ export default function Settings() {
               Delete
             </button>
           </div>
-          <div className="flex items-center justify-between p-4 bg-red-50 border border-red-200 rounded-xl">
+          <div className="flex items-center justify-between p-4 bg-red-50 border border-red-200 rounded-md">
             <div>
               <p className="text-sm font-medium text-red-800">Delete pipeline history</p>
               <p className="text-xs text-red-600">Clears all pipeline run logs and analytics history.</p>

@@ -3,11 +3,11 @@
 // ── SVG pipeline diagram with animated dashes ─────────────────────────────────
 function PipelineDiagram() {
   const stages = [
-    { id: 'scrape', label: 'Scrape',       icon: '🕷️', desc: 'GitHub · HackerNews · GitLab · Google' },
-    { id: 'dedup',  label: 'Deduplicate',  icon: '🔍', desc: 'SHA-256 + Levenshtein fuzzy match'     },
-    { id: 'enrich', label: 'Enrich',       icon: '🧠', desc: 'Ollama LLM — pain points + context'    },
-    { id: 'score',  label: 'Score',        icon: '🎯', desc: 'Hot · Warm · Cold classification'       },
-    { id: 'reach',  label: 'Outreach',     icon: '✉️', desc: 'AI-drafted personalised message'        },
+    { id: 'scrape', label: 'Scrape',       icon: '', desc: 'GitHub · HackerNews · GitLab · Google' },
+    { id: 'dedup',  label: 'Deduplicate',  icon: '', desc: 'SHA-256 + Levenshtein fuzzy match'     },
+    { id: 'enrich', label: 'Enrich',       icon: '', desc: 'Ollama LLM — pain points + context'    },
+    { id: 'score',  label: 'Score',        icon: '', desc: 'Hot · Warm · Cold classification'       },
+    { id: 'reach',  label: 'Outreach',     icon: '✉', desc: 'AI-drafted personalised message'        },
   ];
 
   return (
@@ -24,7 +24,7 @@ function PipelineDiagram() {
                 width: '52px', height: '52px', borderRadius: '12px',
                 background: 'var(--card)', border: '1px solid var(--border-md)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px',
-                boxShadow: '0 0 0 1px var(--border), 0 4px 16px rgba(99,102,241,0.10)',
+                boxShadow: '0 0 0 1px var(--border)',
                 transition: 'border-color 200ms, box-shadow 200ms',
               }}
                 onMouseEnter={(e) => {
@@ -33,10 +33,10 @@ function PipelineDiagram() {
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.borderColor = 'var(--border-md)';
-                  e.currentTarget.style.boxShadow = '0 0 0 1px var(--border), 0 4px 16px rgba(99,102,241,0.10)';
+                  e.currentTarget.style.boxShadow = '0 0 0 1px var(--border)';
                 }}
               >
-                {stage.icon}
+                
               </div>
               <div style={{ textAlign: 'center', padding: '0 4px' }}>
                 <p style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-1)', margin: '0 0 3px' }}>
@@ -70,12 +70,12 @@ function PipelineDiagram() {
 
 // ── Built-with data ───────────────────────────────────────────────────────────
 const BUILT_WITH = [
-  { name: 'Ollama',       desc: 'Local LLM inference — Mistral, Mixtral, Llama', icon: '🤖', href: 'https://ollama.com' },
-  { name: 'RabbitMQ',     desc: 'Async pipeline queue — scrape & enrich workers', icon: '🐇', href: 'https://www.rabbitmq.com' },
-  { name: 'Socket.io',    desc: 'Real-time lead arrivals without polling',         icon: '⚡', href: 'https://socket.io' },
-  { name: 'GitHub API',   desc: 'Developer profile scraping at scale',            icon: '🐙', href: 'https://docs.github.com/en/rest' },
-  { name: 'HackerNews',   desc: '"Who wants to be hired" thread parsing',         icon: '🧡', href: 'https://news.ycombinator.com' },
-  { name: 'React + Vite', desc: 'Fast, minimal frontend — no SSR needed',         icon: '⚛️', href: 'https://vitejs.dev' },
+  { name: 'Ollama',       desc: 'Local LLM inference — Mistral, Mixtral, Llama', icon: '', href: 'https://ollama.com' },
+  { name: 'RabbitMQ',     desc: 'Async pipeline queue — scrape & enrich workers', icon: '', href: 'https://www.rabbitmq.com' },
+  { name: 'Socket.io',    desc: 'Real-time lead arrivals without polling',         icon: '', href: 'https://socket.io' },
+  { name: 'GitHub API',   desc: 'Developer profile scraping at scale',            icon: '', href: 'https://docs.github.com/en/rest' },
+  { name: 'HackerNews',   desc: '"Who wants to be hired" thread parsing',         icon: '', href: 'https://news.ycombinator.com' },
+  { name: 'React + Vite', desc: 'Fast, minimal frontend — no SSR needed',         icon: '', href: 'https://vitejs.dev' },
 ];
 
 // ── More tools section data ───────────────────────────────────────────────────
@@ -179,7 +179,7 @@ export default function AboutPage() {
         <div style={{
           position: 'absolute', top: '-50px', right: '-50px',
           width: '180px', height: '180px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(99,102,241,0.14) 0%, transparent 70%)',
+          background: 'transparent',
           pointerEvents: 'none', animation: 'indigo-orb 4s ease-in-out infinite',
         }} />
 
@@ -188,9 +188,8 @@ export default function AboutPage() {
             width: '44px', height: '44px', borderRadius: '12px',
             background: 'var(--accent)', flexShrink: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px',
-            boxShadow: '0 0 20px rgba(99,102,241,0.40)',
           }}>
-            👤
+            
           </div>
           <div>
             <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-1)', margin: '0 0 2px' }}>
@@ -218,13 +217,12 @@ export default function AboutPage() {
               padding: '9px 18px', borderRadius: '8px',
               background: 'var(--accent)', color: '#fff',
               textDecoration: 'none', fontSize: '13px', fontWeight: 600,
-              boxShadow: '0 0 16px rgba(99,102,241,0.35)',
               transition: 'box-shadow 150ms, transform 150ms',
             }}
             onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 0 28px rgba(99,102,241,0.55)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 0 16px rgba(99,102,241,0.35)'; e.currentTarget.style.transform = 'translateY(0)'; }}
           >
-            🔗  Check out more tools
+             Check out more tools
           </a>
         </div>
       </section>
@@ -286,7 +284,7 @@ export default function AboutPage() {
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--accent)'; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-md)'; }}
           >
-            🌐  buildwithkulshresth.com
+             buildwithkulshresth.com
           </a>
         </div>
       </section>

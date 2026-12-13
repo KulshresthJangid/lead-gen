@@ -7,16 +7,7 @@ import { useSocket } from '../hooks/useSocket.js';
 function StatusDot({ status }) {
   if (status === 'running') {
     return (
-      <span className="flex h-2 w-2 relative">
-        <span
-          className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60"
-          style={{ backgroundColor: 'var(--text-1)' }}
-        />
-        <span
-          className="relative inline-flex rounded-full h-2 w-2"
-          style={{ backgroundColor: 'var(--text-1)' }}
-        />
-      </span>
+      <span className="h-2 w-2 rounded-full inline-block" style={{ backgroundColor: 'var(--success)' }} />
     );
   }
   return (
@@ -56,15 +47,15 @@ export default function PipelineStatusBar() {
         <div className="flex items-center gap-2">
           <StatusDot status={status} />
           <span
-            className="font-semibold uppercase tracking-wider text-[11px]"
-            style={{ color: isRunning ? 'var(--text-1)' : targetReached ? '#f59e0b' : 'var(--text-3)' }}
+            className="font-medium text-[11px]"
+            style={{ color: isRunning ? 'var(--text-1)' : targetReached ? 'var(--warm)' : 'var(--text-3)' }}
           >
             {isRunning ? 'Running' : targetReached ? 'Target Reached' : 'Idle'}
           </span>
         </div>
 
         {dailyTarget > 0 && (
-          <span className="hidden sm:inline font-mono" style={{ color: targetReached ? '#f59e0b' : 'var(--text-3)' }}>
+          <span className="hidden sm:inline font-mono" style={{ color: targetReached ? 'var(--warm)' : 'var(--text-3)' }}>
             {todayInserted}/{dailyTarget} today
           </span>
         )}
@@ -91,8 +82,8 @@ export default function PipelineStatusBar() {
 
         {ollamaOnline !== null && (
           <span
-            className="flex items-center gap-1 font-semibold uppercase tracking-wide text-[11px]"
-            style={{ color: ollamaOnline ? '#22c55e' : '#ef4444' }}
+            className="flex items-center gap-1 font-medium text-[11px]"
+            style={{ color: ollamaOnline ? 'var(--success)' : 'var(--error)' }}
           >
             {ollamaOnline
               ? <CheckCircle className="w-3 h-3" />

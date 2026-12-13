@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { getDb } from '../db.js';
 import { getState } from '../workers/scheduler.js';
 import { readConfig } from '../utils/config.js';
-import { publishJob } from '../utils/rabbitmq.js';
+import { publishJob, queueStats, isConnected } from '../utils/rabbitmq.js';
+import * as tele from '../utils/pipelineTelemetry.js';
 import { checkConnectivity } from '../utils/aiClient.js';
 
 const router = Router();
@@ -15,6 +16,8 @@ router.get('/status', async (req, res, next) => {
     const campaignId = req.query.campaignId || null;
 
     const state = getState(req.tenantId, campaignId);
+    const live = tele.snapshot(req.tenantId).find((r) => !campaignId || r.campaignId === campaignId);
+    const liveRunning = !!live && live.health !== 'idle';
     const historyParams = campaignId
       ? [req.tenantId, campaignId]
       : [req.tenantId];
@@ -30,8 +33,8 @@ router.get('/status', async (req, res, next) => {
     res.json({
       lastRunAt: state.lastRunAt,
       nextRunAt: state.nextRunAt,
-      status: state.status,
-      isRunning: state.isRunning,
+      status: liveRunning ? 'running' : state.status,
+      isRunning: state.isRunning || liveRunning,
       todayInserted: state.todayInserted ?? 0,
       dailyTarget: state.dailyTarget ?? 0,
       ollamaOnline,
@@ -61,6 +64,25 @@ router.get('/status', async (req, res, next) => {
         campaignId: r.campaign_id || null,
         orgId: r.org_id || null,
       })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── GET /api/pipeline/live ────────────────────────────────────────────────────
+// What the pipeline is doing right now: stage, heartbeat, counters, queue depth.
+router.get('/live', async (req, res, next) => {
+  try {
+    const runs = tele.snapshot(req.tenantId);
+    const queues = await queueStats();
+    const worst = runs.find((r) => r.health === 'stalled') || runs.find((r) => r.health === 'slow')
+      || runs.find((r) => r.health === 'healthy') || null;
+    res.json({
+      now: Date.now(),
+      rabbit: { connected: isConnected(), ...queues },
+      overall: worst ? worst.health : 'idle',
+      runs,
     });
   } catch (err) {
     next(err);

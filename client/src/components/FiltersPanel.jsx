@@ -3,9 +3,9 @@ import { Search, Filter, X, ChevronDown } from 'lucide-react';
 
 const QUALITY_OPTIONS = [
   { value: '', label: 'All Quality' },
-  { value: 'hot', label: '🔥 Hot' },
-  { value: 'warm', label: '🌡 Warm' },
-  { value: 'cold', label: '❄️ Cold' },
+  { value: 'hot', label: 'Hot' },
+  { value: 'warm', label: 'Warm' },
+  { value: 'cold', label: '❄Cold' },
 ];
 
 const CATEGORY_OPTIONS = [

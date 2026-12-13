@@ -68,7 +68,7 @@ function AccessPanel({ campaign, onClose }) {
   const ACCESS_LEVELS = ['viewer', 'editor', 'manager'];
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>
       <div
         className="w-full max-w-md h-full overflow-y-auto flex flex-col"
         style={{ backgroundColor: 'var(--card)', borderLeft: '1px solid var(--border-md)' }}
@@ -125,7 +125,7 @@ function AccessPanel({ campaign, onClose }) {
             ) : (
               <ul className="space-y-2">
                 {members.map(m => (
-                  <li key={m.user_id} className="flex items-center justify-between gap-3 rounded-xl p-3"
+                  <li key={m.user_id} className="flex items-center justify-between gap-3 rounded-md p-3"
                     style={{ backgroundColor: 'var(--surface)' }}>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate" style={{ color: 'var(--text-1)' }}>{m.name || m.email}</p>
@@ -200,7 +200,7 @@ export default function Campaigns() {
         </div>
         <button
           onClick={() => { setEditing(null); setShowModal(true); }}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-sm font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           New campaign
@@ -208,7 +208,7 @@ export default function Campaigns() {
       </div>
 
       {campaigns.length === 0 ? (
-        <div className="text-center py-20 rounded-2xl border" style={{ borderColor: 'var(--border)', color: 'var(--text-3)' }}>
+        <div className="text-center py-20 rounded-lg border" style={{ borderColor: 'var(--border)', color: 'var(--text-3)' }}>
           <Layers className="w-8 h-8 mx-auto mb-3 opacity-40" />
           <p className="text-sm">No campaigns yet</p>
           <button
@@ -223,7 +223,7 @@ export default function Campaigns() {
           {campaigns.map((c) => (
             <div
               key={c.id}
-              className="rounded-2xl border p-4 transition-colors cursor-pointer"
+              className="rounded-lg border p-4 transition-colors cursor-pointer"
               style={{
                 backgroundColor: 'var(--card)',
                 borderColor: currentCampaign?.id === c.id ? 'rgb(99,102,241)' : 'var(--border-md)',
